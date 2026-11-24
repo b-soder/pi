@@ -20,7 +20,7 @@ To include files or images:
 
 ## Follow Pi's work
 
-Pi shows each tool call and result while it works. Press `Ctrl+O` to expand or collapse tool output. Press `Ctrl+T` to show or hide thinking blocks.
+Pi shows each tool call and result while it works. Press `Ctrl+O` to expand or collapse tool output. Press `Ctrl+T` to show or hide thinking blocks. **Fork-specific:** consecutive reasoning sections form a group. While a group is open, the latest section is shown and earlier sections can be expanded from the summary. Visible conversation content closes the group, which then appears as a clickable summary. Tool-log-only entries do not close a group. Click a group to expand or collapse it; `Ctrl+T` toggles transcript-wide visibility and saves the `hideThinkingBlock` preference. See [Settings](settings.md#model-and-thinking) and [Keybindings](keybindings.md#models-and-thinking).
 
 The startup header lists the instructions and resources Pi loaded. The editor border indicates the current thinking level. The footer updates as the model uses context and reports usage.
 

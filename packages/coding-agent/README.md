@@ -20,6 +20,8 @@ Pi ships with powerful defaults but skips features like sub-agents and plan mode
 
 Use Pi [interactively](docs/usage.md), automate it in [print or JSON mode](docs/cli.md), control it over [RPC](docs/rpc.md), or build apps with the [Pi TypeScript SDK](docs/sdk.md). See [OpenClaw](https://github.com/OpenClaw/OpenClaw) for a real-world integration.
 
+The **Pi fork** includes fork-specific grouped thinking in interactive mode; see [Using Pi](docs/usage.md#follow-pis-work), [keybindings](docs/keybindings.md#models-and-thinking), and [settings](docs/settings.md#model-and-thinking).
+
 ## Getting started
 
 Install the command-line interface:
