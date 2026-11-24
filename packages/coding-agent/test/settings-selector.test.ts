@@ -64,6 +64,51 @@ describe("SettingsSelectorComponent", () => {
 		expect(onWheelScrollLinesChange.mock.calls.flat()).toEqual([10, "auto", 1]);
 	});
 
+	it("cycles through the experimental TUI layout values", () => {
+		const onExperimentalTuiLayoutChange = vi.fn();
+		const config = {
+			experimentalTuiLayout: "standard",
+			warnings: {},
+			defaultModel: "not set",
+			availableDefaultModels: [],
+			availableThinkingLevels: [],
+			modelThinkingLevels: {},
+			availableThemes: [],
+		} as unknown as SettingsConfig;
+		const callbacks = { onExperimentalTuiLayoutChange } as unknown as SettingsCallbacks;
+		const list = new SettingsSelectorComponent(config, callbacks).getSettingsList();
+
+		list.selectItem("experimental-tui-layout");
+		list.handleInput("\r");
+
+		expect(onExperimentalTuiLayoutChange).toHaveBeenCalledWith("four-panel");
+	});
+
+	it("updates tmux keyboard warning values and defaults in its submenu", () => {
+		const onWarningsChange = vi.fn();
+		const callbacks = { onWarningsChange, onCancel: () => {} } as unknown as SettingsCallbacks;
+		for (const [warnings, expected] of [
+			[{ tmuxExtendedKeysFormat: true }, false],
+			[{ tmuxExtendedKeysFormat: false }, true],
+			[{}, false],
+		] as const) {
+			const config = {
+				warnings,
+				defaultModel: "not set",
+				availableDefaultModels: [],
+				availableThinkingLevels: [],
+				modelThinkingLevels: {},
+				availableThemes: [],
+			} as unknown as SettingsConfig;
+			const list = new SettingsSelectorComponent(config, callbacks).getSettingsList();
+			list.selectItem("warnings");
+			list.handleInput("\r");
+			list.handleInput("\x1b[B");
+			list.handleInput("\r");
+			expect(onWarningsChange).toHaveBeenLastCalledWith({ tmuxExtendedKeysFormat: expected });
+		}
+	});
+
 	it("cycles through share destinations", () => {
 		const onSessionShareDestinationChange = vi.fn();
 		const config = {

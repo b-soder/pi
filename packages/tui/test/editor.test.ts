@@ -722,6 +722,7 @@ describe("Editor component", () => {
 			const editor = new Editor(createTestTUI(width), defaultEditorTheme);
 			const standardLines = editor.render(width);
 
+			editor.setPanelBordersHidden(false);
 			editor.setPanelBordersHidden(true);
 			const panelLines = editor.render(width);
 
@@ -730,6 +731,39 @@ describe("Editor component", () => {
 
 			editor.setText("first line\nsecond line");
 			assert.strictEqual(editor.render(width).length, 2);
+			assert.deepStrictEqual(editor.handleMouse({
+				type: "click",
+				button: "left",
+				x: 2,
+				y: 0,
+				screenX: 2,
+				screenY: 0,
+				width,
+				height: 4,
+				shift: false,
+				alt: false,
+				ctrl: false,
+			}), { handled: true, focus: true });
+			const clickAt = (y: number) =>
+				editor.handleMouse({
+					type: "click",
+					button: "left",
+					x: 2,
+					y,
+					screenX: 2,
+					screenY: y,
+					width,
+					height: 4,
+					shift: false,
+					alt: false,
+					ctrl: false,
+				});
+			assert.deepStrictEqual(clickAt(-1), { handled: true, focus: true });
+			assert.deepStrictEqual(clickAt(2), { handled: true, focus: true });
+
+			editor.setPanelBordersHidden(false);
+			assert.strictEqual(editor.render(width).length, 4);
+			assert.deepStrictEqual(clickAt(0), { handled: true, focus: true });
 		});
 	});
 

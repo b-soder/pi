@@ -193,6 +193,40 @@ describe("viewport layout", () => {
 		assert.deepStrictEqual(visibleLines(frame.lines), ["shown"]);
 	});
 
+	it("insets the viewport and reports allocated stack-entry layouts", () => {
+		const layouts: Array<[number, number]> = [];
+		const content = new Text("inside", 0, 0);
+		const root = new VStack([
+			{
+				component: content,
+				basis: 1,
+				onLayout: (width, height) => layouts.push([width, height]),
+			},
+		]);
+		const frame = renderLayoutFrame(root, 10, 5, () => {}, 1);
+
+		assert.deepStrictEqual(frame.root.rect, { x: 1, y: 1, width: 8, height: 3 });
+		assert.deepStrictEqual(frame.root.children[0]?.rect, { x: 1, y: 1, width: 8, height: 1 });
+		assert.deepStrictEqual(visibleLines(frame.lines), ["", " inside", "", "", ""]);
+		assert.deepStrictEqual(layouts, [[8, 1]]);
+	});
+
+	it("treats a render cache as the reusable fifth argument without an inset", () => {
+		let renders = 0;
+		const content = {
+			render: () => {
+				renders++;
+				return ["cached"];
+			},
+			invalidate() {},
+		};
+		const first = renderLayoutFrame(content, 10, 2, () => {});
+		const second = renderLayoutFrame(content, 10, 2, () => {}, first.renderCache);
+
+		assert.strictEqual(renders, 1);
+		assert.deepStrictEqual(visibleLines(second.lines), ["cached", ""]);
+	});
+
 	it("tracks follow-end state and returns unused scroll delta", () => {
 		const scrollView = new ScrollView(new Text("1\n2\n3\n4\n5\n6", 0, 0), {
 			follow: "end",

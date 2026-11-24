@@ -70,6 +70,37 @@ describe("container output reuse", () => {
 		assert.notStrictEqual(box.render(20), first);
 	});
 
+	it("maps selection joiners and continuation indentation through nested containers", () => {
+		const leaf = {
+			render: () => ["first", "second"],
+			getSelectionJoinerAfterRow: (row: number) => (row === 0 ? "" : undefined),
+			getSelectionContinuationIndent: (row: number) => row + 2,
+			invalidate() {},
+		};
+		const inner = new Container();
+		inner.addChild(leaf);
+		const outer = new Container();
+		outer.addChild(new Spacer(1));
+		outer.addChild(inner);
+
+		assert.strictEqual(outer.getSelectionJoinerAfterRow(0, 20), undefined);
+		assert.strictEqual(outer.getSelectionJoinerAfterRow(1, 20), "");
+		assert.strictEqual(outer.getSelectionJoinerAfterRow(2, 20), undefined);
+		assert.strictEqual(outer.getSelectionJoinerAfterRow(3, 20), undefined);
+		assert.strictEqual(outer.getSelectionContinuationIndent(1, 20), 2);
+		assert.strictEqual(outer.getSelectionContinuationIndent(2, 20), 3);
+		assert.strictEqual(outer.getSelectionContinuationIndent(3, 20), 0);
+	});
+
+	it("defaults continuation indentation when a child has no selection geometry", () => {
+		const container = new Container();
+		container.addChild({ render: () => ["plain"], invalidate() {} });
+
+		assert.strictEqual(container.getSelectionJoinerAfterRow(0, 20), undefined);
+		assert.strictEqual(container.getSelectionContinuationIndent(0, 20), 0);
+		assert.strictEqual(container.getSelectionContinuationIndent(1, 20), 0);
+	});
+
 	it("dispatches mouse events by the rendered child heights", () => {
 		const hits: string[] = [];
 		const target = (name: string, lines: number) => ({

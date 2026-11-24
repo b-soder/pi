@@ -68,6 +68,31 @@ class RecordingTerminal extends VirtualTerminal {
 }
 
 describe("TuiAltScreen", () => {
+	it("sets each supported terminal cursor shape", async () => {
+		const terminal = new RecordingTerminal(10, 3);
+		const tui = new TuiAltScreen(terminal);
+		tui.setLayoutRoot(new Text(`${CURSOR_MARKER}cursor`, 0, 0));
+		tui.setShowHardwareCursor(true);
+		tui.start();
+		try {
+			await terminal.waitForRender();
+			assert.strictEqual(tui.getCursorStyleSequence(), "\x1b[2 q");
+
+			tui.setCursorStyle("underline");
+			await terminal.waitForRender();
+			assert.strictEqual(tui.getCursorStyleSequence(), "\x1b[4 q");
+			assert.ok(terminal.events.some((event) => event.type === "write" && event.data.includes("\x1b[4 q")));
+			tui.setCursorStyle("underline");
+
+			tui.setCursorStyle("bar");
+			await terminal.waitForRender();
+			assert.strictEqual(tui.getCursorStyleSequence(), "\x1b[6 q");
+			assert.ok(terminal.events.some((event) => event.type === "write" && event.data.includes("\x1b[6 q")));
+		} finally {
+			tui.stop();
+		}
+	});
+
 	it("does not leak cursor markers while selecting after the caret", async () => {
 		const terminal = new RecordingTerminal(20, 4);
 		const tui = new TuiAltScreen(terminal, undefined, undefined, { copyOnSelect: false });
