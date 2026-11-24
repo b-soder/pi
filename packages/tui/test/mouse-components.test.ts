@@ -84,6 +84,36 @@ class SubmenuHost extends Container {
 }
 
 describe("mouse-aware components", () => {
+	it("preserves child rendering, invalidation, and mouse-event precedence", () => {
+		let invalidations = 0;
+		let outerEvents = 0;
+		const childResult = { handled: true } as const;
+		const child = {
+			render: (width: number) => [`child:${width}`],
+			invalidate: () => invalidations++,
+			handleMouse: () => childResult,
+		};
+		const wrapped = new MouseRegion(child, () => {
+			outerEvents++;
+			return undefined;
+		});
+
+		assert.deepStrictEqual(wrapped.render(12), ["child:12"]);
+		wrapped.invalidate();
+		assert.strictEqual(invalidations, 1);
+		const delegated = wrapped.handleMouse(mouse("press", 2, 0));
+		assert.strictEqual(delegated?.handled, true);
+		assert.strictEqual("target" in delegated! && delegated.target.component, child);
+		assert.strictEqual(outerEvents, 0);
+
+		const fallback = new MouseRegion({ render: () => [], invalidate() {} }, () => {
+			outerEvents++;
+			return { handled: true };
+		});
+		assert.deepStrictEqual(fallback.handleMouse(mouse("press", 2, 0)), { handled: true });
+		assert.strictEqual(outerEvents, 1);
+	});
+
 	it("forwards wrapped selection geometry and defaults absent child metadata", () => {
 		const wrapped = new MouseRegion(
 			{
