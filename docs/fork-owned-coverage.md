@@ -85,6 +85,21 @@ Each coverage cell is `covered/total (percent)`. The last column is fork-added e
 | `packages/tui/src/tui-alt-screen.ts` | 813/979 (83.04%) | 813/979 (83.04%) | 726/950 (76.42%) | 726/950 (76.42%) | 92/114 (80.7%) | 92/114 (80.7%) | 57/70 |
 | `packages/tui/src/tui.ts` | 463/581 (79.69%) | 463/581 (79.69%) | 361/452 (79.86%) | 361/452 (79.86%) | 97/124 (78.22%) | 97/124 (78.22%) | 10/19 |
 
+## Stage 1: prioritized TUI and component gaps
+
+The five requested component gaps were measured after running their focused package tests: TUI Node tests for `box.ts`, `layout.ts`, `editor.ts`, and `tui.ts`, plus the coding-agent Vitest settings-selector test. Added branches are counted when the branch's Istanbul location begins on an added diff line; this is the accounting rule now used for the stage-specific targeted maps.
+
+| Fork-owned file | Before added lines | Stage 1 covered added lines | Stage 1 added branches |
+| --- | ---: | ---: | ---: |
+| `packages/tui/src/components/box.ts` | 0/16 | 16/16 | 12/12 |
+| `packages/tui/src/layout.ts` | 1/7 | 7/7 | 5/5 |
+| `packages/coding-agent/src/modes/interactive/components/settings-selector.ts` | 0/5 | 5/5 | 4/4 |
+| `packages/tui/src/components/editor.ts` | 10/16 | 16/16 | 18/18 |
+| `packages/tui/src/tui.ts` | 10/19 | 19/19 | 18/18 |
+| **Stage 1 total** | **21/63** | **63/63 (100%)** | **57/57 (100%)** |
+
+Tests exercise Box and nested Container row mapping/padding, layout inset and cache compatibility plus `onLayout`, both settings callbacks and warning defaults, Editor hidden/visible border clicks and cursor clamping, and all hardware cursor styles including an idempotent style set. The focused run passed 308 TUI tests and 8 coding-agent tests. Stage 1 results cover all added lines and branches in these five testable files.
+
 ## Hunk-level exclusions and non-executable assets
 
 No changed TypeScript file was removed from the whole-file report, including files with trivial or type-only edits. These additions have zero executable added-line denominator according to the AST/Istanbul start-line rule; file sizes below are `added/deleted` lines from `git diff --numstat upstream/main...HEAD`:
