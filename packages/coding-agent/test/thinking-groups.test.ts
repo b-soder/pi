@@ -62,4 +62,23 @@ describe("thinking group reducer", () => {
 		tracker.clear();
 		expect(tracker.noteEntry(thinking("fresh"))).toEqual({ sections: ["fresh"], state: "open" });
 	});
+
+	test("updates the streaming section and leaves the group unchanged for blank updates", () => {
+		const tracker = new ConversationThinkingTracker();
+		const group = tracker.noteEntry(thinking("draft"));
+		expect(tracker.updateLatestSection(" final draft ")).toEqual({ sections: ["final draft"], state: "open" });
+		expect(tracker.updateLatestSection("   ")).toBe(group);
+		expect(tracker.getGroups()).toEqual([{ sections: ["final draft"], state: "open" }]);
+		expect(tracker.updateLatestSection("ignored")).toEqual({ sections: ["ignored"], state: "open" });
+	});
+
+	test("ignores tool-only and blank entries and reports which group an entry closes", () => {
+		const tracker = new ConversationThinkingTracker();
+		expect(tracker.noteEntry(tool)).toBeUndefined();
+		expect(tracker.noteEntry(thinking(" "))).toBeUndefined();
+		const open = tracker.noteEntry(thinking("reasoning"));
+		expect(tracker.noteEntry(other)).toBe(open);
+		expect(tracker.updateLatestSection("too late")).toBeUndefined();
+		expect(tracker.getGroups()).toEqual([{ sections: ["reasoning"], state: "closed" }]);
+	});
 });
