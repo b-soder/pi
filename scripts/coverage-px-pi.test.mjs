@@ -60,6 +60,8 @@ test("creates a zero-hit executable denominator for unexecuted source", async ()
 	const summary = summarizeCoverageData(data);
 	assert.equal(summary.line.covered, 0);
 	assert.equal(summary.branch.covered, 0);
+	assert.equal(summary.function.covered, 0);
+	assert.equal(summary.function.total, Object.keys(data.fnMap).length);
 	const complete = await includeZeroCoverageFiles(["packages/tui/src/components/text.ts"], {}, () => source);
 	assert.ok(complete[sourcePath], "the report map must retain a previously absent source file");
 	assert.equal(summarizeCoverageData(complete[sourcePath]).line.covered, 0);

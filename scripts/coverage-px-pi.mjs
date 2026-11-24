@@ -95,7 +95,10 @@ async function collectRawProfiles(directory) {
 	const profiles = [];
 	const sourceMaps = {};
 	for (const name of readdirSync(directory).filter((entry) => entry.endsWith(".json"))) {
-		const report = JSON.parse(readFileSync(join(directory, name), "utf8"));
+		const contents = readFileSync(join(directory, name), "utf8");
+		// A process terminated during test shutdown may leave an empty V8 profile.
+		if (contents.length === 0) continue;
+		const report = JSON.parse(contents);
 		profiles.push(report);
 		for (const [url, entry] of Object.entries(report["source-map-cache"] ?? {})) {
 			sourceMaps[url] = entry.data ?? entry;
@@ -145,6 +148,7 @@ async function summarizeFiles(sourcePaths, coverageMap, baseRef, provenance) {
 			coverageSource: provenance[sourcePath] ?? { line: "zero-filled", branch: "zero-filled" },
 			line: summary.line,
 			branch: summary.branch,
+			function: summary.function,
 			authoredAddedExecutableLines: { ...added, pct: added.total ? 100 * added.covered / added.total : null },
 		};
 	}));
@@ -276,6 +280,7 @@ export function summarizeCoverageData(data) {
 	return {
 		line: { covered: summary.lines.covered, total: summary.lines.total, pct: summary.lines.total ? summary.lines.pct : null },
 		branch: { covered: summary.branches.covered, total: summary.branches.total, pct: summary.branches.total ? summary.branches.pct : null },
+		function: { covered: summary.functions.covered, total: summary.functions.total, pct: summary.functions.total ? summary.functions.pct : null },
 	};
 }
 
@@ -365,14 +370,15 @@ async function generateReport(baseRef, outputDirectory, testExit) {
 	const packageRows = {};
 	for (const file of files) {
 		const pkg = file.path.split("/")[1];
-		const entry = packageRows[pkg] ??= { line: [], branch: [], authoredAddedExecutableLines: [], files: 0 };
+		const entry = packageRows[pkg] ??= { line: [], branch: [], function: [], authoredAddedExecutableLines: [], files: 0 };
 		entry.files++;
 		entry.line.push(file.line);
 		entry.branch.push(file.branch);
+		entry.function.push(file.function);
 		entry.authoredAddedExecutableLines.push(file.authoredAddedExecutableLines);
 	}
 	for (const entry of Object.values(packageRows)) {
-		for (const key of ["line", "branch", "authoredAddedExecutableLines"]) entry[key] = sumRows(entry[key]);
+		for (const key of ["line", "branch", "function", "authoredAddedExecutableLines"]) entry[key] = sumRows(entry[key]);
 	}
 	const incompatibleRawLine = sumRows(mergeWarnings.map((warning) => warning.rawNode.line));
 	const incompatibleRetainedLine = sumRows(mergeWarnings.map((warning) => warning.retainedVitest.line));
@@ -388,6 +394,7 @@ async function generateReport(baseRef, outputDirectory, testExit) {
 		"scripts/coverage-px-pi.mjs",
 		"scripts/coverage-px-pi.test.mjs",
 		"docs/coverage-px-pi.md",
+		"docs/fork-owned-coverage.md",
 	];
 	const report = {
 		baseRef,
@@ -426,6 +433,7 @@ async function generateReport(baseRef, outputDirectory, testExit) {
 		total: {
 			line: sumRows(files.map((file) => file.line)),
 			branch: sumRows(files.map((file) => file.branch)),
+			function: sumRows(files.map((file) => file.function)),
 			authoredAddedExecutableLines: sumRows(files.map((file) => file.authoredAddedExecutableLines)),
 		},
 		files,
