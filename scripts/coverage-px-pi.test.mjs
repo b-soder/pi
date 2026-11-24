@@ -5,6 +5,7 @@ import { join, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 import test from "node:test";
 import {
+	addedExecutableBranchesFromPatch,
 	addedExecutableLinesFromPatch,
 	convertProcessProfiles,
 	coverageLineStructuresMatch,
@@ -65,6 +66,34 @@ test("creates a zero-hit executable denominator for unexecuted source", async ()
 	const complete = await includeZeroCoverageFiles(["packages/tui/src/components/text.ts"], {}, () => source);
 	assert.ok(complete[sourcePath], "the report map must retain a previously absent source file");
 	assert.equal(summarizeCoverageData(complete[sourcePath]).line.covered, 0);
+});
+
+test("fork-added branch coverage includes new expressions and added arms", () => {
+	const patch = "@@ -1,0 +2 @@\n+if (changed) {\n";
+	const data = {
+		branchMap: {
+			expression: {
+				loc: { start: { line: 2 } },
+				locations: [{ start: { line: 2 } }, { start: { line: 4 } }],
+			},
+			addedArm: {
+				loc: { start: { line: 8 } },
+				locations: [{ start: { line: 2 } }, { start: { line: 8 } }],
+			},
+			switch: {
+				loc: { start: { line: 1 } },
+				type: "switch",
+				locations: [{ start: { line: 2 } }, { start: { line: 4 } }],
+			},
+			unchanged: {
+				loc: { start: { line: 10 } },
+				locations: [{ start: { line: 10 } }, { start: { line: 11 } }],
+			},
+		},
+		b: { expression: [1, 0], addedArm: [0, 1], switch: [0, 1], unchanged: [0, 0] },
+	};
+
+	assert.deepEqual(addedExecutableBranchesFromPatch(patch, data), { covered: 1, total: 4, pct: 25 });
 });
 
 test("refuses to merge incompatible branch maps", async () => {

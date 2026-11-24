@@ -107,7 +107,7 @@ async function collectRawProfiles(directory) {
 	return { profiles, sourceMaps };
 }
 
-export function addedExecutableLinesFromPatch(patch, lineHits) {
+function addedLineNumbersFromPatch(patch) {
 	const added = new Set();
 	let line = 0;
 	for (const entry of patch.split("\n")) {
@@ -116,19 +116,47 @@ export function addedExecutableLinesFromPatch(patch, lineHits) {
 		if (entry.startsWith("+") && !entry.startsWith("+++")) { added.add(line); line++; }
 		else if (entry.startsWith(" ")) line++;
 	}
-	const executable = [...added].filter((number) => lineHits.has(number));
+	return added;
+}
+
+/** Counts covered executable statements whose start lines are added by the patch. */
+export function addedExecutableLinesFromPatch(patch, lineHits) {
+	const executable = [...addedLineNumbersFromPatch(patch)].filter((number) => lineHits.has(number));
 	return {
 		covered: executable.filter((number) => lineHits.get(number) > 0).length,
 		total: executable.length,
 	};
 }
 
-function executableAddedLines(path, lineHits, baseRef) {
+/** Counts branch arms for branch expressions or arms whose start lines are added by the patch. */
+export function addedExecutableBranchesFromPatch(patch, data) {
+	const added = addedLineNumbersFromPatch(patch);
+	let covered = 0;
+	let total = 0;
+	for (const [id, branch] of Object.entries(data.branchMap)) {
+		const addedArms = branch.locations
+			.map((arm, index) => ({ arm, index }))
+			.filter(({ arm }) => added.has(arm.start.line));
+		const armIndexes = branch.type === "switch"
+			? addedArms.map(({ index }) => index)
+			: added.has(branch.loc.start.line)
+				? branch.locations.map((_, index) => index)
+				: addedArms.map(({ index }) => index);
+		for (const index of armIndexes) {
+			total++;
+			if (data.b[id][index] > 0) covered++;
+		}
+	}
+	return { covered, total, pct: total ? 100 * covered / total : null };
+}
+
+function executableAddedCoverage(path, data, lineHits, baseRef) {
 	const patch = execFileSync("git", ["diff", "--unified=0", baseRef, "--", path], {
 		cwd: repositoryRoot,
 		encoding: "utf8",
 	});
-	return addedExecutableLinesFromPatch(patch, lineHits);
+	const added = addedExecutableLinesFromPatch(patch, lineHits);
+	return { lines: added, branches: addedExecutableBranchesFromPatch(patch, data) };
 }
 
 async function summarizeFiles(sourcePaths, coverageMap, baseRef, provenance) {
@@ -142,14 +170,18 @@ async function summarizeFiles(sourcePaths, coverageMap, baseRef, provenance) {
 		}
 		const summary = summarizeCoverageData(data);
 		const lineHits = statementStartLineHits(data);
-		const added = executableAddedLines(sourcePath, lineHits, baseRef);
+		const added = executableAddedCoverage(sourcePath, data, lineHits, baseRef);
 		return {
 			path: sourcePath,
 			coverageSource: provenance[sourcePath] ?? { line: "zero-filled", branch: "zero-filled" },
 			line: summary.line,
 			branch: summary.branch,
 			function: summary.function,
-			authoredAddedExecutableLines: { ...added, pct: added.total ? 100 * added.covered / added.total : null },
+			authoredAddedExecutableLines: {
+				...added.lines,
+				pct: added.lines.total ? 100 * added.lines.covered / added.lines.total : null,
+			},
+			authoredAddedExecutableBranches: added.branches,
 		};
 	}));
 }
@@ -370,15 +402,29 @@ async function generateReport(baseRef, outputDirectory, testExit) {
 	const packageRows = {};
 	for (const file of files) {
 		const pkg = file.path.split("/")[1];
-		const entry = packageRows[pkg] ??= { line: [], branch: [], function: [], authoredAddedExecutableLines: [], files: 0 };
+		const entry = packageRows[pkg] ??= {
+			line: [],
+			branch: [],
+			function: [],
+			authoredAddedExecutableLines: [],
+			authoredAddedExecutableBranches: [],
+			files: 0,
+		};
 		entry.files++;
 		entry.line.push(file.line);
 		entry.branch.push(file.branch);
 		entry.function.push(file.function);
 		entry.authoredAddedExecutableLines.push(file.authoredAddedExecutableLines);
+		entry.authoredAddedExecutableBranches.push(file.authoredAddedExecutableBranches);
 	}
 	for (const entry of Object.values(packageRows)) {
-		for (const key of ["line", "branch", "function", "authoredAddedExecutableLines"]) entry[key] = sumRows(entry[key]);
+		for (const key of [
+			"line",
+			"branch",
+			"function",
+			"authoredAddedExecutableLines",
+			"authoredAddedExecutableBranches",
+		]) entry[key] = sumRows(entry[key]);
 	}
 	const incompatibleRawLine = sumRows(mergeWarnings.map((warning) => warning.rawNode.line));
 	const incompatibleRetainedLine = sumRows(mergeWarnings.map((warning) => warning.retainedVitest.line));
@@ -415,7 +461,7 @@ async function generateReport(baseRef, outputDirectory, testExit) {
 		digestExclusions: ["node_modules/", "packages/*/dist/", "packages/ai/src/providers/data/", "packages/env/daemon/target/"],
 		aggregationNotes: {
 			line: "Istanbul executable-line identity: OR hit counts by statement start line; added diff lines use the same identity.",
-			branch: "Branch hits combine only for exact statement/function/branch locations and arm identities.",
+			branch: "Whole-file branch hits combine only for exact source identities. Fork-added branches include arms whose branch-expression or arm start line is added by the upstream diff.",
 			incompatibleMapWarnings: mergeWarnings.length,
 			incompatibleCohort: {
 				files: mergeWarnings.length,
@@ -435,6 +481,7 @@ async function generateReport(baseRef, outputDirectory, testExit) {
 			branch: sumRows(files.map((file) => file.branch)),
 			function: sumRows(files.map((file) => file.function)),
 			authoredAddedExecutableLines: sumRows(files.map((file) => file.authoredAddedExecutableLines)),
+			authoredAddedExecutableBranches: sumRows(files.map((file) => file.authoredAddedExecutableBranches)),
 		},
 		files,
 	};
@@ -459,6 +506,9 @@ async function main() {
 	const options = parseArgs(process.argv.slice(2));
 	const outputDirectory = options.output ?? resolve(tmpdir(), `pi-coverage-px-pi-${Date.now()}`);
 	mkdirSync(outputDirectory, { recursive: true });
+	if (!options.reportOnly && readdirSync(outputDirectory).length > 0) {
+		throw new Error(`Coverage output directory must be empty: ${outputDirectory}`);
+	}
 	if (!options.reportOnly) {
 		for (const required of [
 			"packages/ai/src/providers/data/.manifest.json",
