@@ -1,3 +1,4 @@
+import assert from "node:assert";
 import type { Component, Terminal, TUI, WheelScrollLines } from "@earendil-works/pi-tui";
 import { Container, getKeybindings, isViewportTUI, ScrollView, setKeybindings, Text } from "@earendil-works/pi-tui";
 import { beforeEach, describe, expect, it, vi } from "vitest";
@@ -77,6 +78,20 @@ describe("createInteractiveTui", () => {
 		await altTerminal.waitForRender();
 		expect(altTerminal.writes.some((write) => write.includes("\x1b[?1049h"))).toBe(true);
 		altTui.stop();
+
+		const coloredTerminal = new RecordingTerminal();
+		const coloredTui = createInteractiveTui({
+			tuiMode: "fullscreen",
+			showHardwareCursor: false,
+			logDirectory: "/tmp",
+			terminal: coloredTerminal,
+			fullscreenBorderColor: "#FF0000",
+		});
+		coloredTui.setLayoutRoot(new Text("content", 0, 0));
+		coloredTui.start();
+		await coloredTerminal.waitForRender();
+		assert.ok(coloredTerminal.writes.join("").includes("\x1b[38;"));
+		coloredTui.stop();
 	});
 
 	it("shows the configured jump-to-bottom shortcut while scrolled up", async () => {

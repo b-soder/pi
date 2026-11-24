@@ -8,7 +8,7 @@ import {
 	type Usage,
 } from "@earendil-works/pi-ai";
 import { Type } from "typebox";
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import type { BuildSystemPromptOptions, ExtensionAPI } from "../../src/index.ts";
 import { createHarness, getAssistantTexts, type Harness } from "./harness.ts";
 
@@ -59,6 +59,28 @@ describe("AgentSession model and extension characterization", () => {
 		).toEqual([`${nextModel.provider}/${nextModel.id}`]);
 		expect(harness.settingsManager.getDefaultProvider()).toBeUndefined();
 		expect(harness.settingsManager.getDefaultModel()).toBeUndefined();
+	});
+
+	it("does not emit a model-change event when the appended entry cannot be read back", async () => {
+		const harness = await createHarness({
+			models: [
+				{ id: "faux-1", name: "One", reasoning: true },
+				{ id: "faux-2", name: "Two", reasoning: true },
+			],
+		});
+		harnesses.push(harness);
+		const entryAppended = vi.fn();
+		const unsubscribe = harness.session.subscribe((event) => {
+			if (event.type === "entry_appended" && event.entry.type === "model_change") entryAppended(event.entry);
+		});
+		vi.spyOn(harness.sessionManager, "getEntry").mockReturnValue(undefined);
+
+		try {
+			await harness.session.setModel(harness.getModel("faux-2")!);
+			expect(entryAppended).not.toHaveBeenCalled();
+		} finally {
+			unsubscribe();
+		}
 	});
 
 	it("only persists model and thinking defaults when requested", async () => {

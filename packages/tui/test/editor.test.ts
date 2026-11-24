@@ -731,19 +731,22 @@ describe("Editor component", () => {
 
 			editor.setText("first line\nsecond line");
 			assert.strictEqual(editor.render(width).length, 2);
-			assert.deepStrictEqual(editor.handleMouse({
-				type: "click",
-				button: "left",
-				x: 2,
-				y: 0,
-				screenX: 2,
-				screenY: 0,
-				width,
-				height: 4,
-				shift: false,
-				alt: false,
-				ctrl: false,
-			}), { handled: true, focus: true });
+			assert.deepStrictEqual(
+				editor.handleMouse({
+					type: "click",
+					button: "left",
+					x: 2,
+					y: 0,
+					screenX: 2,
+					screenY: 0,
+					width,
+					height: 4,
+					shift: false,
+					alt: false,
+					ctrl: false,
+				}),
+				{ handled: true, focus: true },
+			);
 			const clickAt = (y: number) =>
 				editor.handleMouse({
 					type: "click",
@@ -3979,6 +3982,16 @@ describe("Editor component", () => {
 			const editor = new Editor(createTestTUI(), defaultEditorTheme);
 			const text = pasteWithMarker(editor);
 			assert.match(text, /\[paste #\d+ \+\d+ lines\]/);
+		});
+
+		it("uses the character threshold for single-line pastes", () => {
+			const editor = new Editor(createTestTUI(), defaultEditorTheme);
+			const atLimit = "x".repeat(10_000);
+			editor.handleInput(`\x1b[200~${atLimit}\x1b[201~`);
+			assert.strictEqual(editor.getText(), atLimit);
+			const overLimit = "y".repeat(10_001);
+			editor.handleInput(`\x1b[200~${overLimit}\x1b[201~`);
+			assert.match(editor.getText(), /\[paste #\d+ \d+ chars\]/);
 		});
 
 		it("treats paste marker as single unit for right arrow", () => {

@@ -6,11 +6,13 @@ import type { AgentSessionEvent } from "../src/core/agent-session.ts";
 import type { EntryRenderer, MessageRenderer } from "../src/core/extensions/types.ts";
 import { createCustomMessage } from "../src/core/messages.ts";
 import { type SessionEntry, SessionManager } from "../src/core/session-manager.ts";
+import { ConversationLog } from "../src/modes/interactive/components/conversation-log.ts";
 import { CustomEntryComponent } from "../src/modes/interactive/components/custom-entry.ts";
 import { CustomMessageComponent } from "../src/modes/interactive/components/custom-message.ts";
 import { ToolExecutionComponent } from "../src/modes/interactive/components/tool-execution.ts";
 import { InteractiveMode } from "../src/modes/interactive/interactive-mode.ts";
 import { getMarkdownTheme, initTheme } from "../src/modes/interactive/theme/theme.ts";
+import { stripAnsi } from "../src/utils/ansi.ts";
 import { createHarness } from "./suite/harness.ts";
 
 // Exercise the real rendering methods without starting a terminal or loading live settings.
@@ -92,6 +94,58 @@ function expectPanel(
 beforeAll(() => initTheme("dark"));
 
 describe("InteractiveMode custom output routing", () => {
+	it.each([true, false])("groups streamed thinking while routing tool calls (four-panel=%s)", async (fourPanel) => {
+		const mode = makeMode(fourPanel);
+		const conversationLog = new ConversationLog({
+			getHideThinkingBlock: () => false,
+			getHiddenThinkingLabel: () => "Thinking...",
+			getOutputPad: () => 1,
+			getToolOutputEnabled: () => fourPanel,
+			getMarkdownTheme,
+			getMarkdownTransformers: () => [],
+		});
+		Object.assign(mode, {
+			chatContainer: conversationLog.container,
+			conversationLog,
+			hideThinkingBlock: false,
+			hiddenThinkingLabel: "Thinking...",
+			streamingMessage: undefined,
+			getMarkdownTransformers: () => [],
+			pendingTools: new Map(),
+			getRegisteredToolDefinition: () => undefined,
+			maybeShowThinkingDropNotice: vi.fn(),
+			maybeShowCacheMissNotice: vi.fn(),
+		});
+
+		const start = fauxAssistantMessage("unused");
+		start.content = [
+			{ type: "thinking", thinking: "reasoning" },
+			{ type: "toolCall", id: "tool-call", name: "example", arguments: {} },
+		];
+		await mode.handleEvent({ type: "message_start", message: start });
+		const started = mode.chatContainer.render(80).join("\n");
+		expect(started).toContain("reasoning");
+		expect(mode.toolOutputContainer.children).toHaveLength(0);
+
+		const update = fauxAssistantMessage("unused");
+		update.content = [
+			{ type: "thinking", thinking: "updated reasoning" },
+			{ type: "toolCall", id: "tool-call", name: "example", arguments: { path: "file.txt" } },
+		];
+		await mode.handleEvent({
+			type: "message_update",
+			message: update,
+			assistantMessageEvent: { type: "thinking_delta", contentIndex: 0, delta: "", partial: update },
+		});
+		const updated = mode.chatContainer.render(80).join("\n");
+		expect(updated).toContain(fourPanel ? "updated reasoning" : "Thinking... (1)");
+		expect(mode.toolOutputContainer.children).toHaveLength(fourPanel ? 1 : 0);
+		await mode.handleEvent({ type: "message_end", message: update });
+		expect(conversationLog.container.render(80).map(stripAnsi).join("\n")).toContain(
+			fourPanel ? "updated reasoning" : "Thinking... (1)",
+		);
+	});
+
 	for (const fourPanel of [true, false]) {
 		describe(fourPanel ? "four-panel" : "fallback", () => {
 			it.each(customTypes)(

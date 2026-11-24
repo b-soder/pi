@@ -2,6 +2,7 @@ import assert from "node:assert";
 import { describe, it } from "node:test";
 import { Editor, type EditorTheme } from "../src/components/editor.ts";
 import { Input } from "../src/components/input.ts";
+import { MouseRegion } from "../src/components/mouse-region.ts";
 import { SelectList, type SelectListTheme } from "../src/components/select-list.ts";
 import { SettingsList, type SettingsListTheme } from "../src/components/settings-list.ts";
 import { Container, type TuiMouseEvent, type TuiMouseEventType } from "../src/tui.ts";
@@ -83,6 +84,25 @@ class SubmenuHost extends Container {
 }
 
 describe("mouse-aware components", () => {
+	it("forwards wrapped selection geometry and defaults absent child metadata", () => {
+		const wrapped = new MouseRegion(
+			{
+				render: () => ["first", "continued"],
+				getSelectionJoinerAfterRow: (row) => (row === 0 ? "" : undefined),
+				getSelectionContinuationIndent: (row) => row + 2,
+				invalidate() {},
+			},
+			() => undefined,
+		);
+		const plain = new MouseRegion({ render: () => ["plain"], invalidate() {} }, () => undefined);
+
+		assert.strictEqual(wrapped.getSelectionJoinerAfterRow(0, 20), "");
+		assert.strictEqual(wrapped.getSelectionJoinerAfterRow(1, 20), undefined);
+		assert.strictEqual(wrapped.getSelectionContinuationIndent(0, 20), 2);
+		assert.strictEqual(plain.getSelectionJoinerAfterRow(0, 20), undefined);
+		assert.strictEqual(plain.getSelectionContinuationIndent(0, 20), 0);
+	});
+
 	it("positions a single-line input cursor on press", () => {
 		const input = new Input();
 		input.setValue("hello");

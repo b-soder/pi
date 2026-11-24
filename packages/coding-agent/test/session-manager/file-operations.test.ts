@@ -445,6 +445,21 @@ describe("SessionManager session file creation", () => {
 		rmSync(tempDir, { recursive: true, force: true });
 	});
 
+	it("does not create a persistence file for an in-memory session", () => {
+		const session = SessionManager.inMemory();
+		expect(session.ensureSessionFile()).toBeUndefined();
+	});
+
+	it("returns an already-flushed file without rewriting its entries", () => {
+		const session = SessionManager.create(tempDir, tempDir);
+		session.appendMessage(userMsg("first question"));
+		const file = session.getSessionFile()!;
+		const contents = readFileSync(file, "utf8");
+
+		expect(session.ensureSessionFile()).toBe(file);
+		expect(readFileSync(file, "utf8")).toBe(contents);
+	});
+
 	it("does not create a file for a session with only setup entries", () => {
 		const session = SessionManager.create(tempDir, tempDir);
 		session.appendModelChange("anthropic", "claude-sonnet-4-5");

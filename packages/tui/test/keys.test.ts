@@ -212,6 +212,12 @@ describe("matchesKey", () => {
 	});
 
 	describe("modifyOtherKeys matching", () => {
+		it("matches Super+Escape in xterm modifyOtherKeys format", () => {
+			setKittyProtocolActive(false);
+			assert.strictEqual(matchesKey("\x1b[27;9;27~", "super+escape"), true);
+			assert.strictEqual(parseKey("\x1b[27;9;27~"), "super+escape");
+		});
+
 		it("should match xterm modifyOtherKeys Ctrl+c", () => {
 			setKittyProtocolActive(false);
 			assert.strictEqual(matchesKey("\x1b[27;5;99~", "ctrl+c"), true);

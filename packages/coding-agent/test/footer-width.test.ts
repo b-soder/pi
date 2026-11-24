@@ -124,6 +124,13 @@ describe("FooterComponent width handling", () => {
 		initTheme(undefined, false);
 	});
 
+	it("falls back to no-model when both the model name and ID are empty", () => {
+		const session = createSession({ sessionName: "", modelId: "", modelName: "" });
+		const footer = new FooterComponent(session, createFooterData(0));
+
+		expect(stripAnsi(footer.render(120)[1])).toContain("no-model");
+	});
+
 	it("shows the model name in the footer instead of its ID", () => {
 		const session = createSession({
 			sessionName: "",
