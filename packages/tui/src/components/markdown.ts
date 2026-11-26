@@ -458,7 +458,7 @@ export class Markdown implements Component {
 				this.renderBlock(block, token, nextTokenType, width, contentWidth);
 			}
 			if (reuseBlocks) blocks.set(token.raw, block);
-			renderedLines.push(...block.selectionLines);
+			for (const line of block.selectionLines) renderedLines.push(line);
 			for (const line of block.lines) {
 				contentLines.push(line);
 			}
@@ -710,7 +710,7 @@ export class Markdown implements Component {
 
 			case "list": {
 				const listLines = this.renderList(token as Tokens.List, 0, width, styleContext);
-				lines.push(...listLines);
+				for (const line of listLines) lines.push(line);
 				// Don't add spacing after lists if a space token follows
 				// (the space token will handle it)
 				break;
@@ -718,7 +718,7 @@ export class Markdown implements Component {
 
 			case "table": {
 				const tableLines = this.renderTable(token as Tokens.Table, width, nextTokenType, styleContext);
-				lines.push(...tableLines);
+				for (const line of tableLines) lines.push(line);
 				break;
 			}
 
@@ -975,7 +975,8 @@ export class Markdown implements Component {
 
 			for (const itemToken of item.tokens) {
 				if (itemToken.type === "list") {
-					lines.push(...this.renderList(itemToken as Tokens.List, depth + 1, width, styleContext));
+					for (const line of this.renderList(itemToken as Tokens.List, depth + 1, width, styleContext))
+						lines.push(line);
 					renderedAnyLine = true;
 					continue;
 				}
@@ -1162,7 +1163,7 @@ export class Markdown implements Component {
 			const text = this.renderInlineTokens(cell.tokens || [], styleContext);
 			return this.wrapCellText(text, columnWidths[i], styleContext?.stylePrefix);
 		});
-		const headerLineCount = Math.max(...headerCellLines.map((c) => c.length));
+		const headerLineCount = headerCellLines.reduce((max, cell) => Math.max(max, cell.length), 0);
 
 		for (let lineIdx = 0; lineIdx < headerLineCount; lineIdx++) {
 			const rowParts = headerCellLines.map((cellLines, colIdx) => {
@@ -1185,7 +1186,7 @@ export class Markdown implements Component {
 				const text = this.renderInlineTokens(cell.tokens || [], styleContext);
 				return this.wrapCellText(text, columnWidths[i], styleContext?.stylePrefix);
 			});
-			const rowLineCount = Math.max(...rowCellLines.map((c) => c.length));
+			const rowLineCount = rowCellLines.reduce((max, cell) => Math.max(max, cell.length), 0);
 
 			for (let lineIdx = 0; lineIdx < rowLineCount; lineIdx++) {
 				const rowParts = rowCellLines.map((cellLines, colIdx) => {

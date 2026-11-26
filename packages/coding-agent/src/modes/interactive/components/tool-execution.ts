@@ -255,11 +255,11 @@ export class ToolExecutionComponent extends Container {
 			for (let i = 0; i < this.imageComponents.length; i++) {
 				const spacer = this.imageSpacers[i];
 				if (spacer) {
-					lines.push(...spacer.render(width));
+					for (const line of spacer.render(width)) lines.push(line);
 				}
 				const imageComponent = this.imageComponents[i];
 				if (imageComponent) {
-					lines.push(...imageComponent.render(width));
+					for (const line of imageComponent.render(width)) lines.push(line);
 				}
 			}
 			return lines;

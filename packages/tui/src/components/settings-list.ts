@@ -107,7 +107,7 @@ export class SettingsList implements Component {
 		const lines: string[] = [];
 
 		if (this.searchEnabled && this.searchInput) {
-			lines.push(...this.searchInput.render(width));
+			for (const line of this.searchInput.render(width)) lines.push(line);
 			lines.push("");
 		}
 
@@ -130,7 +130,10 @@ export class SettingsList implements Component {
 		const { startIndex, endIndex } = this.getVisibleRange(displayItems);
 
 		// Calculate max label width for alignment
-		const maxLabelWidth = Math.min(36, Math.max(...this.items.map((item) => visibleWidth(item.label))));
+		const maxLabelWidth = Math.min(
+			36,
+			this.items.reduce((max, item) => Math.max(max, visibleWidth(item.label)), 0),
+		);
 
 		// Render visible items
 		for (let i = startIndex; i < endIndex; i++) {

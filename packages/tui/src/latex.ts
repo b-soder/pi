@@ -713,8 +713,8 @@ function joinLayouts(layouts: readonly Layout[]): Layout {
 	if (layouts.length === 0) {
 		return { lines: [""], width: 0, baseline: 0 };
 	}
-	const baseline = Math.max(...layouts.map((layout) => layout.baseline));
-	const below = Math.max(...layouts.map((layout) => layout.lines.length - layout.baseline - 1));
+	const baseline = layouts.reduce((max, layout) => Math.max(max, layout.baseline), 0);
+	const below = layouts.reduce((max, layout) => Math.max(max, layout.lines.length - layout.baseline - 1), 0);
 	const lines: string[] = [];
 	for (let row = 0; row <= baseline + below; row++) {
 		let line = "";
@@ -806,7 +806,7 @@ function renderLayout(source: string, nodes: readonly LayoutNode[]): Layout {
 					baseline: upper?.lines.length ?? 0,
 				});
 			} else {
-				const width = Math.max(0, ...node.lines.map((line) => visibleWidth(line)));
+				const width = node.lines.reduce((max, line) => Math.max(max, visibleWidth(line)), 0);
 				layouts.push({
 					lines: node.lines.map((line) => padLayoutLine(line, width)),
 					width,
@@ -826,11 +826,11 @@ function renderLayout(source: string, nodes: readonly LayoutNode[]): Layout {
 		if (renderedLines.length === 0) {
 			firstBaseline = lineLayout.baseline;
 		}
-		renderedLines.push(...lineLayout.lines);
+		for (const line of lineLayout.lines) renderedLines.push(line);
 	}
 	return {
 		lines: renderedLines,
-		width: Math.max(0, ...renderedLines.map((line) => visibleWidth(line))),
+		width: renderedLines.reduce((max, line) => Math.max(max, visibleWidth(line)), 0),
 		baseline: firstBaseline,
 	};
 }

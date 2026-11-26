@@ -23,7 +23,7 @@ export class VStack extends Stack {
 				for (let gap = 0; gap < this.gap; gap++) lines.push("");
 			}
 			const childLines = rendered[index]!.slice(0, sizes[index]);
-			lines.push(...childLines);
+			for (const line of childLines) lines.push(line);
 			for (let padding = childLines.length; padding < sizes[index]!; padding++) lines.push("");
 		}
 		return lines;
