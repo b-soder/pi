@@ -138,6 +138,17 @@ describe("viewport layout", () => {
 		]);
 	});
 
+	it("renders very large vertical-stack children without spreading lines into arguments", () => {
+		const lineCount = 250_000;
+		const lines = Array.from({ length: lineCount }, (_, index) => `line ${index}`);
+		const leaf = { render: () => lines, invalidate: () => {} };
+		const direct = new VStack([leaf]);
+		const nested = new VStack([new VStack([leaf])]);
+
+		assert.deepStrictEqual(direct.render(10), lines);
+		assert.deepStrictEqual(nested.render(10), lines);
+	});
+
 	it("omits gaps around invisible entries", () => {
 		const stack = new VStack(
 			[new Text("one", 0, 0), { component: new Text("hidden", 0, 0), visible: () => false }, new Text("two", 0, 0)],
