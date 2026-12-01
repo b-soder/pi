@@ -2906,6 +2906,10 @@ const choice = await ctx.ui.select("Deploy to production?", ["Deploy", "Deploy a
 ctx.ui.setStatus("my-ext", "Processing...");
 ctx.ui.setStatus("my-ext", undefined);  // Clear
 
+// Right-aligned editor-divider text (fork-only; optional API, may be absent on stock hosts)
+ctx.ui.setDividerStatus?.("my-ext", "main");  // Feature-detect with ?.
+ctx.ui.setDividerStatus?.("my-ext", undefined);  // Clear
+
 // Working loader (shown during streaming)
 ctx.ui.setWorkingMessage("Thinking deeply...");
 ctx.ui.setWorkingMessage();  // Restore default
