@@ -101,15 +101,15 @@ describe("status indicators", () => {
 		const editor = new CustomEditor(tui, getEditorTheme(), KeybindingsManager.create(), {
 			embedWorkingStatus: true,
 		});
-		editor.setDividerStatus("supervision", "supvz: off");
-		expect(stripAnsi(editor.render(80)[0]!)).toBe(`${"─".repeat(68)} supvz: off `);
+		editor.setDividerStatus("supervision", "state: off");
+		expect(stripAnsi(editor.render(80)[0]!)).toBe(`${"─".repeat(68)} state: off `);
 		const indicator = new WorkingStatusIndicator(tui, "Working");
 		try {
 			editor.setWorkingStatusIndicator(indicator);
-			editor.setDividerStatus("supervision", "supvz: on · next 12:05");
+			editor.setDividerStatus("supervision", "state: on · next 12:05");
 			const line = stripAnsi(editor.render(80)[0]!);
 			expect(line).toContain("Working");
-			expect(line.endsWith(" supvz: on · next 12:05 ")).toBe(true);
+			expect(line.endsWith(" state: on · next 12:05 ")).toBe(true);
 			for (const width of [1, 4, 6, 10, 20, 40, 80]) {
 				expect(visibleWidth(editor.render(width)[0]!)).toBe(width);
 			}
@@ -118,7 +118,7 @@ describe("status indicators", () => {
 			expect(visibleWidth(editor.render(20)[0]!)).toBe(20);
 			editor.setDividerStatus("supervision", undefined);
 			expect(stripAnsi(editor.render(20)[0]!)).toBe("─".repeat(20));
-			editor.setDividerStatus("other", "supvz: off");
+			editor.setDividerStatus("other", "state: off");
 			editor.clearDividerStatuses();
 			expect(stripAnsi(editor.render(20)[0]!)).toBe("─".repeat(20));
 		} finally {

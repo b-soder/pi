@@ -39,7 +39,7 @@ describe("chat viewport", () => {
 		"shares the Working divider with right-aligned status in %s mode",
 		(mode) => {
 			let working = true;
-			let right = "supvz: on · next 12:05";
+			let right = "state: on · next 12:05";
 			const viewport = createChatViewport({
 				document: new Container(),
 				toolOutput: new Container(),
@@ -64,10 +64,10 @@ describe("chat viewport", () => {
 				expect(frame.lines.every((line) => stripVTControlCharacters(line).length <= width)).toBe(true);
 			}
 			working = false;
-			right = "supvz: off";
-			expect(render(80).lines.some((line) => line.endsWith(" supvz: off "))).toBe(true);
+			right = "state: off";
+			expect(render(80).lines.some((line) => line.endsWith(" state: off "))).toBe(true);
 			right = "";
-			expect(render(80).lines.join("\n")).not.toContain("supvz:");
+			expect(render(80).lines.join("\n")).not.toContain("state:");
 		},
 	);
 
