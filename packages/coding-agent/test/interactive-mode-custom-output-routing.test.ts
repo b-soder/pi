@@ -68,7 +68,7 @@ function makeMode(fourPanel: boolean, entryRenderer?: EntryRenderer, messageRend
 				},
 				sessionManager: { getCwd: () => process.cwd() },
 				settingsManager: {
-					getShowCacheMissNotices: () => false,
+					getNotices: () => ({ cacheMisses: false, cacheWarming: false, compactionCosts: false, reasoningDrops: false }),
 					getShowImages: () => false,
 					getImageWidthCells: () => 80,
 				},
