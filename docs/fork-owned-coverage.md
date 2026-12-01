@@ -1,5 +1,7 @@
 # Fork-owned code coverage
 
+> **Snapshot, not current.** The figures below measure the range `upstream/main...HEAD` with head `127a4053a` (Pi 1.6.0 line), not the current Pi 1.7.0 head `dab1f9f42`. They were not re-run for this document. Use them as historical evidence only; a current measurement needs a new run of the command below.
+
 ## Scope and reproducible run
 
 The measured revision range is `upstream/main...HEAD` (base `faac585884ae2c013a6b1400f3e9e77f10b34bac`; head `127a4053a`, before this coverage follow-up). The range contains 52 changed paths under `packages/*/src`: 49 TypeScript files reported per file below, plus two JSON theme data files and one embedded Lua asset. All 49 changed TypeScript files are included, including files with zero executable statements. Deleted/renamed files are not included. Other repo changes are outside this source-coverage cohort.
