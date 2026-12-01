@@ -820,6 +820,7 @@ Response:
 Each command has:
 - `name`: Command name (use `/name`)
 - `description`: Human-readable description (optional for extension commands)
+- `argumentHint`: Optional display hint for arguments (e.g. `"<environment>"`). Extension commands only, from `pi.registerCommand()`; display metadata, not validation
 - `source`: What kind of command:
   - `"extension"`: Registered via `pi.registerCommand()` in an extension
   - `"prompt"`: Loaded from a prompt template `.md` file
