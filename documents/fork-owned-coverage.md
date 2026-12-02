@@ -1,6 +1,6 @@
 # Fork-owned code coverage
 
-> **Snapshot, not current.** The figures below measure the range `upstream/main...HEAD` with head `127a4053a` (Pi 1.6.0 line), not the current Pi 1.7.0 line (code-parent `dab1f9f42`, `main` `930b111e9`). They were not re-run for this document. Use them as historical evidence only; a current measurement needs a new run of the command below.
+> **Snapshot, not current.** The figures below measure the range `upstream/main...HEAD` with head `127a4053a` (Pi 1.6.0 line), not the current Pi 1.7.0 line (code-parent `dab1f9f42`, `main` at the `forge-v0.2.0` tag). They were not re-run for this document. Use them as historical evidence only; a current measurement needs a new run of the command below.
 
 ## Scope and reproducible run
 
