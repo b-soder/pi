@@ -16,7 +16,7 @@ Pi is a minimal, extensible agent harness that you can make your own.
 
 ## The Pi fork
 
-This fork's development branch is `main` and its current version is Pi 1.5.2. It is a standalone fork focused on a resizable fullscreen workflow,
+This fork's development branch is `main` and its current version is Pi 1.7.0 (release tag `forge-v0.2.0`). It is a standalone fork focused on a resizable fullscreen workflow,
 embedded Neovim input, and clearer session/model presentation. Its changes live in Pi itself:
 build and run it without `px`, tmux, ToolGuard, or other companion extensions. The entries
 below describe **fork-specific behavior**, not claims that vanilla Pi lacks ordinary editing,
