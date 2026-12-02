@@ -14,6 +14,7 @@ import { hasAzureOpenAICredentials, resolveAzureDeploymentName } from "./azure-u
 import { hasBedrockCredentials } from "./bedrock-utils.ts";
 import { hasCloudflareAiGatewayCredentials, hasCloudflareWorkersAICredentials } from "./cloudflare-utils.ts";
 import { resolveApiKey } from "./oauth.ts";
+import { ANT_LING_FLASH_ID_PATTERN, ANT_LING_TEST_MODEL_ID, testModel } from "./test-models.ts";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = dirname(__filename);
@@ -1337,7 +1338,10 @@ describe("Generate E2E Tests", () => {
 	);
 
 	describe.skipIf(!process.env.ANT_LING_API_KEY)("Ant Ling Provider (Ling 3.1 Flash via OpenAI Completions)", () => {
-		const llm = getModel("ant-ling", "Ling-3.1-flash");
+		const llm = testModel<"openai-completions">("ant-ling", {
+			preferredId: ANT_LING_TEST_MODEL_ID,
+			fallbackIdPattern: ANT_LING_FLASH_ID_PATTERN,
+		});
 
 		it("should complete basic text generation", { retry: 3 }, async () => {
 			await basicTextGeneration(llm);

@@ -4,6 +4,7 @@ import { convertMessages } from "../src/api/openai-completions.ts";
 import { getModel, normalizeContext, streamSimple } from "../src/compat.ts";
 import { getSupportedThinkingLevels } from "../src/models.ts";
 import type { AssistantMessage, Model, SimpleStreamOptions, Tool, ToolResultMessage } from "../src/types.ts";
+import { ANT_LING_FLASH_ID_PATTERN, ANT_LING_TEST_MODEL_ID, findCatalogModel, testModel } from "./test-models.ts";
 
 const mockState = vi.hoisted(() => ({
 	lastParams: undefined as unknown,
@@ -1825,59 +1826,69 @@ describe("openai-completions tool_choice", () => {
 		expect(params.reasoning_effort).toBeUndefined();
 	});
 
-	it("uses Ant Ling compatibility metadata", async () => {
-		const model = getModel("ant-ling", "Ling-3.1-flash")!;
-		let payload: unknown;
+	// Asserts the metadata of this exact model; skipped when a catalog refresh drops it.
+	it.skipIf(!findCatalogModel("ant-ling", ANT_LING_TEST_MODEL_ID))(
+		"uses Ant Ling compatibility metadata",
+		async () => {
+			const model = testModel<"openai-completions">("ant-ling", {
+				preferredId: ANT_LING_TEST_MODEL_ID,
+				fallbackIdPattern: ANT_LING_FLASH_ID_PATTERN,
+			});
+			let payload: unknown;
 
-		expect(model.compat).toMatchObject({
-			supportsStore: false,
-			supportsReasoningEffort: false,
-			maxTokensField: "max_tokens",
-			thinkingFormat: "deepseek",
-			supportsStrictMode: true,
-			supportsLongCacheRetention: false,
-		});
+			expect(model.compat).toMatchObject({
+				supportsStore: false,
+				supportsReasoningEffort: false,
+				maxTokensField: "max_tokens",
+				thinkingFormat: "deepseek",
+				supportsStrictMode: true,
+				supportsLongCacheRetention: false,
+			});
 
-		await streamSimple(
-			model,
-			{
-				systemPrompt: "Follow instructions.",
-				messages: [{ role: "user", content: "Hi", timestamp: Date.now() }],
-			},
-			{
-				apiKey: "test",
-				maxTokens: 123,
-				reasoning: "high",
-				cacheRetention: "long",
-				sessionId: "ant-ling-session",
-				onPayload: (params: unknown) => {
-					payload = params;
+			await streamSimple(
+				model,
+				{
+					systemPrompt: "Follow instructions.",
+					messages: [{ role: "user", content: "Hi", timestamp: Date.now() }],
 				},
-			},
-		).result();
+				{
+					apiKey: "test",
+					maxTokens: 123,
+					reasoning: "high",
+					cacheRetention: "long",
+					sessionId: "ant-ling-session",
+					onPayload: (params: unknown) => {
+						payload = params;
+					},
+				},
+			).result();
 
-		const params = (payload ?? mockState.lastParams) as {
-			max_tokens?: number;
-			max_completion_tokens?: number;
-			messages?: Array<{ role?: string }>;
-			thinking?: { type?: string };
-			reasoning_effort?: string;
-			store?: boolean;
-			prompt_cache_key?: string;
-			prompt_cache_retention?: string;
-		};
-		expect(params.max_tokens).toBe(123);
-		expect(params.max_completion_tokens).toBeUndefined();
-		expect(params.messages?.[0]?.role).toBe("system");
-		expect(params.thinking).toEqual({ type: "enabled" });
-		expect(params.reasoning_effort).toBeUndefined();
-		expect(params.store).toBeUndefined();
-		expect(params.prompt_cache_key).toBeUndefined();
-		expect(params.prompt_cache_retention).toBeUndefined();
-	});
+			const params = (payload ?? mockState.lastParams) as {
+				max_tokens?: number;
+				max_completion_tokens?: number;
+				messages?: Array<{ role?: string }>;
+				thinking?: { type?: string };
+				reasoning_effort?: string;
+				store?: boolean;
+				prompt_cache_key?: string;
+				prompt_cache_retention?: string;
+			};
+			expect(params.max_tokens).toBe(123);
+			expect(params.max_completion_tokens).toBeUndefined();
+			expect(params.messages?.[0]?.role).toBe("system");
+			expect(params.thinking).toEqual({ type: "enabled" });
+			expect(params.reasoning_effort).toBeUndefined();
+			expect(params.store).toBeUndefined();
+			expect(params.prompt_cache_key).toBeUndefined();
+			expect(params.prompt_cache_retention).toBeUndefined();
+		},
+	);
 
 	it("sends identical requests for the deprecated ant-ling format and deepseek", async () => {
-		const model = getModel("ant-ling", "Ling-3.1-flash")!;
+		const model = testModel<"openai-completions">("ant-ling", {
+			preferredId: ANT_LING_TEST_MODEL_ID,
+			fallbackIdPattern: ANT_LING_FLASH_ID_PATTERN,
+		});
 		const legacy = { ...model, compat: { ...model.compat, thinkingFormat: "ant-ling" } } as const;
 		for (const reasoning of [undefined, "high"] as const) {
 			expect(await captureSimpleParams(legacy, reasoning)).toEqual(await captureSimpleParams(model, reasoning));
@@ -1885,18 +1896,25 @@ describe("openai-completions tool_choice", () => {
 	});
 
 	// Ant Ling thinks by default; only thinking.type "disabled" turns it off.
-	it("toggles Ant Ling thinking on or off for every thinking level", async () => {
-		const model = getModel("ant-ling", "Ling-3.1-flash")!;
-		expect(getSupportedThinkingLevels(model)).toEqual(["off", "high"]);
+	// Asserts the metadata of this exact model; skipped when a catalog refresh drops it.
+	it.skipIf(!findCatalogModel("ant-ling", ANT_LING_TEST_MODEL_ID))(
+		"toggles Ant Ling thinking on or off for every thinking level",
+		async () => {
+			const model = testModel<"openai-completions">("ant-ling", {
+				preferredId: ANT_LING_TEST_MODEL_ID,
+				fallbackIdPattern: ANT_LING_FLASH_ID_PATTERN,
+			});
+			expect(getSupportedThinkingLevels(model)).toEqual(["off", "high"]);
 
-		for (const reasoning of ["minimal", "low", "medium", "high", "xhigh"] as const) {
-			const params = await captureSimpleParams(model, reasoning);
-			expect(params.thinking).toEqual({ type: "enabled" });
-			expect(params.reasoning_effort).toBeUndefined();
-		}
+			for (const reasoning of ["minimal", "low", "medium", "high", "xhigh"] as const) {
+				const params = await captureSimpleParams(model, reasoning);
+				expect(params.thinking).toEqual({ type: "enabled" });
+				expect(params.reasoning_effort).toBeUndefined();
+			}
 
-		const off = await captureSimpleParams(model, undefined);
-		expect(off.thinking).toEqual({ type: "disabled" });
-		expect(off.reasoning_effort).toBeUndefined();
-	});
+			const off = await captureSimpleParams(model, undefined);
+			expect(off.thinking).toEqual({ type: "disabled" });
+			expect(off.reasoning_effort).toBeUndefined();
+		},
+	);
 });

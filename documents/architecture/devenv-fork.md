@@ -73,6 +73,8 @@ Install Neovim separately only if using embedded input. `NVIM` selects executabl
 
 ### Build (mutating local artifacts, not deployment)
 
+Generated model data (`packages/ai/src/providers/data/`, gitignored) is per checkout: a fresh worktree must run `npm run hydrate:model-data` before `npm run check`. `npm run check` starts with `check:model-data` and stops with that instruction when the data is missing or stale, rather than reporting type errors. Tests must not name catalog ids that a refresh can drop: use `testModel`/`anthropicTestModel`/`findCatalogModel` from `packages/ai/test/test-models.ts` (re-exported at `packages/coding-agent/test/test-models.ts`); `npm run check` must pass against both older and freshly hydrated catalogs.
+
 Node >=22.19.0 is required. Offline build needs installed locked dependencies and hydrated generated model data. On an isolated approved source workspace:
 
 ```bash

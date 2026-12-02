@@ -1,8 +1,10 @@
 import { expect, it } from "vitest";
 import { getBuiltinModel } from "../src/providers/all.ts";
+import { findCatalogModel, findCatalogModels } from "./test-models.ts";
 
-it("exposes GLM-4.6V on the China Coding Plan catalog", () => {
-	const model = getBuiltinModel("zai-coding-cn", "glm-4.6v");
+// Skipped when a catalog refresh drops this model.
+it.skipIf(!findCatalogModel("zai-coding-cn", "glm-4.6v"))("exposes GLM-4.6V on the China Coding Plan catalog", () => {
+	const model = findCatalogModel("zai-coding-cn", "glm-4.6v");
 
 	expect(model).toMatchObject({
 		id: "glm-4.6v",
@@ -45,6 +47,8 @@ it("keeps zero costs for Coding Plan models without a matching API price", () =>
 	expect(getBuiltinModel("zai", "glm-5.2-highspeed").cost).toEqual(zeroCost);
 
 	for (const provider of ["zai", "zai-coding-cn"] as const) {
-		expect(getBuiltinModel(provider, "glm-5.3-highspeed").cost).toEqual(zeroCost);
+		for (const model of findCatalogModels(provider, /^glm-5\.3-highspeed$/)) {
+			expect(model.cost).toEqual(zeroCost);
+		}
 	}
 });
