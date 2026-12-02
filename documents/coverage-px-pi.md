@@ -21,3 +21,7 @@ Run measurement-helper tests without preparing generated outputs:
 ```sh
 node --test scripts/coverage-px-pi.test.mjs
 ```
+
+## Script behavior notes
+
+`scripts/coverage-px-pi.mjs` has no `--help`; its options are `--base <ref>` (default `v1.5.2`), `--output <absolute dir>` (must be empty unless `--report-only`) and `--report-only` (rebuild `report.json` from an existing output directory without running the suite). Any other argument throws `Unknown argument`. For a current Pi 1.7.0 measurement use `--base fb0fe8235` (upstream v1.7.0); `upstream/main` moves and no longer matches the fork base. The figures in [fork-owned-coverage.md](fork-owned-coverage.md) are a dated snapshot and were not re-run (a run executes the full suite and needs built outputs).

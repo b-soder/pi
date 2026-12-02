@@ -3,7 +3,7 @@ title: The Pi fork
 description: Fork-only features, state, paired PX builds, deployment, and upstream maintenance.
 status: Current
 owner: Pi fork
-last-reviewed: 2026-11-15
+last-reviewed: 2026-12-02
 ---
 
 # The Pi fork
@@ -12,7 +12,7 @@ last-reviewed: 2026-11-15
 
 This fork preserves upstream Pi's standalone agent harness and adds fullscreen UI/editor behavior, presentation APIs, shell guardrails, and selected Chord fixes. PX is a separate companion installation: Pair, subagents, ToolGuard, Questioner, Notifier, Intrapi, and observational memory are **not implemented by this fork**. Browser/web copies were removed from current PX; neither checkout supplies those optional external tools. Chord and Durable already existed upstream; they are not wholesale fork additions.
 
-The fork's development branch is `main`; its current Pi version is 1.7.0 at `dab1f9f42`, the fork head after merge `9a846ce33` of upstream v1.7.0 (`fb0fe8235`) (`packages/coding-agent/package.json:3`). Upstream's v1.x tags remain upstream-owned. The repository has an `origin` at `github.com/b-soder/pi` and an `upstream` at `github.com/earendil-works/pi`. The canonical local checkout is `~/REPO/pi` (feature worktrees use `~/REPO/pi.<branch>`), globally installed via `npm link` from `packages/coding-agent`. PX and forge-factory are separate repositories; PX `compatibility.json` pins the Pi commit/tag. A GitLab push mirror is planned at `https://gitlab.gin.ntt.net/forge/pi`; do not add it as a remote. The earlier fork snapshot `c4b28cb3e` and upstream base `085c84e98` are historical. The real fork delta over upstream v1.7.0 is `git diff --stat fb0fe8235 dab1f9f42`: 157 files, 10,821 insertions, 285 deletions, including tests, docs, and locks.
+The fork's development branch is `main`; its current Pi version is 1.7.0 (release tag `forge-v0.2.0` = `930b111e9`; last code-changing commit `dab1f9f42`, the fork head after merge `9a846ce33` of upstream v1.7.0 (`fb0fe8235`)) (`packages/coding-agent/package.json:3`). Upstream's v1.x tags remain upstream-owned. The repository has an `origin` at `github.com/b-soder/pi` and an `upstream` at `github.com/earendil-works/pi`. The canonical local checkout is `~/REPO/pi` (feature worktrees use `~/REPO/pi.<branch>`), globally installed via `npm link` from `packages/coding-agent` (on the maintainer's Mac `/opt/homebrew/bin/pi` resolves to `~/REPO/pi/packages/coding-agent/dist/bundle/cli.js`). PX and forge-factory are separate repositories; PX `compatibility.json` pins the Pi commit/tag. `origin` also has a second push URL at `gitlab.gin.ntt.net:forge/pi`; GitLab is a manually pushed private copy, not an automatic mirror. The earlier fork snapshot `c4b28cb3e` and upstream base `085c84e98` are historical. The real fork delta over upstream v1.7.0 is `git diff --stat fb0fe8235 dab1f9f42`: 157 files, 10,821 insertions, 285 deletions, including tests, docs, and locks (to `main` `930b111e9`: 158 files, 10,831 insertions, 285 deletions).
 
 ## How it works: differences from upstream
 
@@ -54,7 +54,7 @@ The fork's development branch is `main`; its current Pi version is 1.7.0 at `dab
 Reproduce the complete changed-path inventory read-only:
 
 ```bash
-git diff --name-only fb0fe8235..dab1f9f42
+git diff --name-only fb0fe8235..HEAD
 ```
 
 ## Usage and commands
@@ -120,13 +120,13 @@ PX `compatibility.json` is the ledger, not the old Pi README. The ledger (`/User
 | Field | Value |
 | --- | --- |
 | Host version | `1.7.0` (`piVersion`) |
-| Pinned tag | `forge-v0.1.0` (`piTag`; local, unpublished; currently `127a4053a`) |
-| Fork candidate for next release | `forge-v0.3.0-candidate` = `dab1f9f42f5a67b5cee11b46d303590bf187ea31` |
-| Release tag `forge-v0.2.0` | Ledger `piCommits` value `7a3e97df86ccd255b6f1bcca666a1cb07a57ca6a`; the local tag `forge-v0.2.0` resolves to `127a4053a`. Unknown: which is correct; see below |
+| Pinned tag | `forge-v0.2.0` (`piTag`) = `930b111e9f6ebb31c357637a16978a5cec049974` (local tag, not published) |
+| Code parent | `forge-v0.2.0-code-parent` = `dab1f9f42f5a67b5cee11b46d303590bf187ea31`; equivalent for builds, still accepted so an existing build validates |
+| Historical | `forge-v0.1.0` = `127a4053a80ceda588547b6c9d259d3cd84d2894` (Pi 1.6.0; on `origin`); accepted only for older builds, fails the 1.7.0 version check |
 | Source devenv commit | `2b1d8cc3864d07e7af925f5b2cb2aed6a4ad08af` (`sourceDevenvCommit`) |
-| Status | Ledger text: forge-v0.2.0 passed `PX --all` offline validation; earlier `piCommits` entries are historical candidates. Owner confirmation of the forge-v0.2.0 tag is pending |
+| Status | Ledger text: release train forge-v0.2.0 (Pi 1.7.0 fork); `forge-v0.1.0-initial/-pi-1.5.2`, `devenv-*` and `upstream-1.5.0-candidate` are historical snapshots, not release pins |
 
-The coordinated release name is `forge-v0.2.0` across Pi, PX, FORGE, Lamp, Djinn, and Anvil. Nothing is published under that name. Unknown: the PX ledger's `forge-v0.2.0` pin (`7a3e97df`) does not match the local Pi tag (`127a4053a`); the owner must decide which is intended before the tag is moved or pushed.
+The coordinated release name is `forge-v0.2.0` across Pi, PX, FORGE, Lamp, Djinn, and Anvil. The tag `forge-v0.2.0` exists locally only (nothing is published under that name); the PX ledger pin and the Pi tag agree on `930b111e9`.
 
 Intermediate named pins cover watcher convergence/readiness/reconciliation, fixtures, routing, divider status, timestamps, timeout units/guard, and argument hints. Use full commits and inspect merge parents, not a guessed linear ordering. OM/subagent manifests, locks, and guarded peer linkers must match selected host versions.
 
