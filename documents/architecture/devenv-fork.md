@@ -1,9 +1,8 @@
 ---
 title: The Pi fork
 description: Fork-only features, state, paired PX builds, deployment, and upstream maintenance.
-status: Current
-owner: Pi fork
-last-reviewed: 2026-12-02
+owner: pi
+tag: forge-v0.2.0
 ---
 
 # The Pi fork
@@ -46,7 +45,7 @@ The fork's development branch is `main`; its current Pi version is 1.7.0 (releas
 
 - Coding-agent Bash/shell timeout is optional **seconds**, with no default; finite, strictly positive, <=86,400, validated before spawn. Oversized values include a seconds-versus-milliseconds diagnostic. Rendering uses minutes for exact minute multiples and seconds otherwise (`a4f436314`, `a238d8aee`; `core/tools/bash.ts`, `core/tools/renderers/bash.ts`). Durable shell descriptions clarify units separately; do not assume the coding-agent maximum applies there.
 - Chord oversized WebSocket frames preserve their close code (`235306465`, `packages/chord/src/node/http/upgrades.ts`); sandbox permission paths are canonicalized (`031d00890`, `node/tui/sandbox.ts`).
-- Chord plugin watcher convergence and native mark attribution address delayed macOS setup (`58fe65a24`). Readiness tests use real native-event barriers (`02cfa588c`). Finite post-registration reconciliation (`0cb67da5f`, merge `e3f0f975d`) watches directory trees/external plugin roots, ignores `.git`/`node_modules`, does not follow symlinks, and coalesces native marks by generation. Sweeps at 0/250/1,000/3,000 ms have a 100,000 cap and yield after 256 generator steps for 10 ms. This is bounded best effort, not permanent polling or lossless events. Scan errors skip reconciliation while native watch remains; native watcher failure reports once, stops watches, and builds occur on demand. There is no new public setting. See [native reconciliation](../packages/chord/docs/native-watch-reconciliation.md) and [readiness](../packages/chord/docs/native-watch-readiness.md).
+- Chord plugin watcher convergence and native mark attribution address delayed macOS setup (`58fe65a24`). Readiness tests use real native-event barriers (`02cfa588c`). Finite post-registration reconciliation (`0cb67da5f`, merge `e3f0f975d`) watches directory trees/external plugin roots, ignores `.git`/`node_modules`, does not follow symlinks, and coalesces native marks by generation. Sweeps at 0/250/1,000/3,000 ms have a 100,000 cap and yield after 256 generator steps for 10 ms. This is bounded best effort, not permanent polling or lossless events. Scan errors skip reconciliation while native watch remains; native watcher failure reports once, stops watches, and builds occur on demand. There is no new public setting. See [native reconciliation](../../packages/chord/docs/native-watch-reconciliation.md) and [readiness](../../packages/chord/docs/native-watch-readiness.md).
 - Root npm override adds `brace-expansion: 5.0.12` with reviewed root/installer locks (`eb8c74b94`). Existing `protobufjs` override is upstream baseline, not a custom feature. Do not infer an undocumented advisory from the security commit subject.
 - Test-only fork maintenance covers canonical macOS fixture paths/paste, asset isolation/native teardown, app-lock budgets, Darwin sandbox/PTY relay, snapshot paths, deterministic file order/time, cancellation race, and catalog-independent provider checks (`332532ab7`, `dad610ce2`, `91240f88d`, `330316948`, `dbd210741`, `72bb99659`, `a44528107`, `b0183603f`, `abb748cb0`, `e031153a9`, `db1186e84`). These are fixture/portability corrections, not new user features.
 - Settings/keybinding/theme schemas, regression tests, and install-lock/assets support these differences. Prior merges `3cb1f7009` and `4d3006f84` retained upstream metadata and fork UI. Merge-reachable history is not uniquely fork-authored net change.
@@ -105,7 +104,7 @@ Coding-agent build emits unbundled JS/types/assets (themes, PNG, Lua, HTML) and 
 | Extension `argumentHint` | Optional string | Absent | Slash/RPC hint, not validation |
 | `setDividerStatus` | Optional UI API | Feature-dependent | Keyed divider text; undefined removes |
 
-Settings source: [settings](../packages/coding-agent/docs/settings.md), `core/settings-{defaults,schema}.ts`; keybindings and extension API are in their corresponding coding-agent docs/source.
+Settings source: [settings](../../packages/coding-agent/docs/settings.md), `core/settings-{defaults,schema}.ts`; keybindings and extension API are in their corresponding coding-agent docs/source.
 
 ## Files and state
 
@@ -179,12 +178,12 @@ This is a reviewed workflow, not automatic fetching/merging/deployment:
 
 Relevant tests: TUI `editor`, `mouse-components`, `tui-alt-screen`; coding-agent `message-timestamp`, custom-output routing, `interactive/input-session-state`, input-state, Neovim viewport, clear-output, model/session selectors, border/settings, divider/status, extension-runner, Bash renderer/tools; Chord plugin `plugins`, `reconcile`, `watcher` and HTTP upgrade tests. Package instructions define exact runners.
 
-For docs-only changes, no build/test execution is needed or claimed here. `npm run check` mutates files; `npm test` requires explicit request; use `./test.sh` for admitted non-E2E broad suites or focused package tests. Historical selected builds/tests and UI checks passed, but the broad Pi suite remains non-green and global 1.5 release unaccepted. Do not use this document as a release certificate.
+`npm run check` mutates files; `npm test` requires explicit request; use `./test.sh` for admitted non-E2E broad suites or focused package tests. This document is not a release certificate.
 
 ## Related
 
-- [Pi root README](../README.md) and [coding-agent documentation](../packages/coding-agent/README.md)
-- [Settings](../packages/coding-agent/docs/settings.md), [native watch readiness](../packages/chord/docs/native-watch-readiness.md), [reconciliation](../packages/chord/docs/native-watch-reconciliation.md)
+- [Pi root README](../../README.md) and [coding-agent documentation](../../packages/coding-agent/README.md)
+- [Settings](../../packages/coding-agent/docs/settings.md), [native watch readiness](../../packages/chord/docs/native-watch-readiness.md), [reconciliation](../../packages/chord/docs/native-watch-reconciliation.md)
 - Parent devenv `harness/PI-UPSTREAM-UPGRADE.md` (historical procedures; use current ownership/service rules)
 - Companion PX `docs/README.md` and `compatibility.json`
 - External forge-factory `docs/{README,roadmap}.md` and `docs/history/{chronology,retrospective}.md`

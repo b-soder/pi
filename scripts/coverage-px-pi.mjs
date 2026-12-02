@@ -439,8 +439,7 @@ async function generateReport(baseRef, outputDirectory, testExit) {
 		"packages/durable/vitest.config.ts",
 		"scripts/coverage-px-pi.mjs",
 		"scripts/coverage-px-pi.test.mjs",
-		"documents/coverage-px-pi.md",
-		"documents/fork-owned-coverage.md",
+		"documents/reference/coverage-measurement.md",
 	];
 	const report = {
 		baseRef,
@@ -517,7 +516,7 @@ async function main() {
 			"packages/env/daemon/target/debug/pi-env",
 		]) {
 			if (!existsSync(join(repositoryRoot, required))) {
-				throw new Error(`Missing prepared artifact ${required}; see documents/coverage-px-pi.md for the approved preparation steps.`);
+				throw new Error(`Missing prepared artifact ${required}; see documents/reference/coverage-measurement.md for the approved preparation steps.`);
 			}
 		}
 		const testLog = join(outputDirectory, "test.log");
