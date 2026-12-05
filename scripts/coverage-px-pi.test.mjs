@@ -43,13 +43,13 @@ function permuteCoverageIdsAndBranchArms(data) {
 test("selects only added or modified package TypeScript production files", () => {
 	const files = selectTouchedProductionSources([
 		{ status: "M", path: "packages/tui/src/components/text.ts" },
-		{ status: "A", path: "packages/chord/src/node/plugins/reconcile.ts" },
+		{ status: "A", path: "packages/chord/src/node/plugins/watcher.ts" },
 		{ status: "M", path: "packages/tui/test/editor.test.ts" },
 		{ status: "M", path: "packages/tui/src/theme.json" },
 		{ status: "D", path: "packages/tui/src/deleted.ts" },
 		{ status: "M", path: "docs/coverage.md" },
 	]);
-	assert.deepEqual(files, ["packages/chord/src/node/plugins/reconcile.ts", "packages/tui/src/components/text.ts"]);
+	assert.deepEqual(files, ["packages/chord/src/node/plugins/watcher.ts", "packages/tui/src/components/text.ts"]);
 });
 
 test("creates a zero-hit executable denominator for unexecuted source", async () => {

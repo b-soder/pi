@@ -70,9 +70,10 @@ files still run concurrently. No concurrency configuration was changed.
 
 Real users can miss an edit in the first moments after a directory watch starts, or while libuv rebuilds its shared
 stream. The harness fix alone does **not** make production `PluginWatcher` ready or lossless. Adding probe writes to user
-plugin directories is not an acceptable production substitute. The subsequent production fix is documented in
-[native-watch-reconciliation.md](native-watch-reconciliation.md): finite, best-effort registration-window metadata
-reconciliation, not permanent polling or a readiness claim. The investigation and validation below describe the earlier harness-only change.
+plugin directories is not an acceptable production substitute. The production fix that followed was the finite
+registration-window reconciliation of `decisions.md` (owner, 2026-11-10); the Pi 1.8.0 merge dropped it (owner,
+2026-12-05) in favour of upstream's apply-time fingerprint sweep. The investigation and validation below describe the
+earlier harness-only change.
 
 Investigate a production post-start reconciliation/rescan design, including new-directory registration and stream
 reconfiguration, with generation rules that preserve edits during discovery/build. Node exposes no ready event, so a
