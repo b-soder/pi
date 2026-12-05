@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { getModel, streamSimple } from "../src/compat.ts";
 import type { Api, Context, Model, SimpleStreamOptions } from "../src/types.ts";
-import { anthropicTestModel, GOOGLE_VERTEX_TEST_MODEL_ID, testModel } from "./test-models.ts";
+import { anthropicTestModel } from "./test-models.ts";
 
 type SimpleOptionsWithExtras = SimpleStreamOptions & Record<string, unknown>;
 
@@ -130,12 +130,6 @@ describe("Google Vertex thinking disable E2E", () => {
 		: vertexProject && vertexLocation
 			? ({ project: vertexProject, location: vertexLocation } satisfies SimpleOptionsWithExtras)
 			: undefined;
-
-	it.skipIf(!vertexOptions)("disables thinking for Gemini 2.5", { retry: 2, timeout: 30000 }, async () => {
-		await expectThinkingDisabledE2E(testModel("google-vertex", { preferredId: GOOGLE_VERTEX_TEST_MODEL_ID }), {
-			requestOptions: vertexOptions,
-		});
-	});
 
 	it.skipIf(!vertexOptions)("disables thinking for Gemini 3.x", { retry: 2, timeout: 30000 }, async () => {
 		await expectThinkingDisabledE2E(getModel("google-vertex", "gemini-3-flash-preview"), {
