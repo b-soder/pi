@@ -12,6 +12,8 @@ import {
 	coverageStructuresMatch,
 	mergeCoverageHits,
 	mergeCoverageLines,
+	parseArgs,
+	selectCurrentUpstreamBase,
 	includeZeroCoverageFiles,
 	selectTouchedProductionSources,
 	statementStartLineHits,
@@ -39,6 +41,22 @@ function permuteCoverageIdsAndBranchArms(data) {
 		b: remap(data.b, "branch-", (hits) => [...hits].reverse().map((_, index) => index + 3)),
 	};
 }
+
+test("base selection defaults to the newest upstream tag merged into HEAD", () => {
+	const tags = ["v1.5.2", "v1.6.1", "v1.7.0", "v1.8.0", "v2.0.0", "forge-v0.2.0", "v1.10", "not-a-version"];
+	assert.equal(selectCurrentUpstreamBase(tags, (tag) => tag !== "v2.0.0"), "v1.8.0", "the newest upstream release tag merged into HEAD is the fork base");
+	assert.equal(selectCurrentUpstreamBase(["v1.5.2", "v1.8.0"], (tag) => tag === "v1.5.2"), "v1.5.2", "unmerged tags do not count");
+	assert.equal(selectCurrentUpstreamBase(["v1.7.0", "v1.6.1"], () => true), "v1.7.0", "patch levels order by number, not string");
+	assert.equal(selectCurrentUpstreamBase(["forge-v0.2.0", "v1.10", "not-a-version"], () => true), undefined, "fork and malformed tags are never a base");
+	assert.equal(selectCurrentUpstreamBase([], () => true), undefined);
+});
+
+test("parseArgs uses the resolved fork base and refuses without one", () => {
+	assert.equal(parseArgs(["--output", "/tmp/pi-coverage"], () => "v1.8.0").baseRef, "v1.8.0", "a run without --base measures the fork's current upstream base");
+	assert.equal(parseArgs(["--base", "v1.7.0"], () => "v1.8.0").baseRef, "v1.7.0", "an explicit --base always wins");
+	assert.throws(() => parseArgs(["--output", "/tmp/pi-coverage"], () => undefined), /--base/, "an unresolvable base refuses instead of guessing a stale ref");
+	assert.throws(() => parseArgs([], () => undefined), /--base/);
+});
 
 test("selects only added or modified package TypeScript production files", () => {
 	const files = selectTouchedProductionSources([

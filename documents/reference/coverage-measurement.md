@@ -24,7 +24,9 @@ tag: forge-v0.2.0
 node scripts/coverage-px-pi.mjs --base <upstream-base-ref> --output <absolute empty dir>
 ```
 
-Options: `--base <ref>` (script default `v1.5.2`), `--output <absolute dir>` (must be empty unless `--report-only`), `--report-only` (rebuild `report.json` from an existing output directory). Any other argument throws `Unknown argument`; there is no `--help`. Use the upstream tag the fork is based on as `--base` (for Pi 1.7.0: `fb0fe8235`).
+Options: `--base <ref>` (without it, the script measures against the fork's current upstream base: the newest upstream `vX.Y.Z` release tag merged into `HEAD`, resolved locally with no network; when no such tag is merged it refuses and asks for an explicit `--base`), `--output <absolute dir>` (must be empty unless `--report-only`), `--report-only` (rebuild `report.json` from an existing output directory). Any other argument throws `Unknown argument`; there is no `--help`. Pass `--base` explicitly to measure a historical base (for example Pi 1.7.0: `fb0fe8235`).
+
+The runner's own dependencies (`@babel/parser`, `@bcoe/v8-coverage`, `ast-v8-to-istanbul`, `istanbul-lib-coverage`) are declared root devDependencies, so `npm ci` provides them in a fresh worktree.
 
 The runner does not build, install, hydrate catalogs or use the network. Prepare the worktree first: `npm ci --offline --ignore-scripts`, generated model data made available locally, `npm run build:offline`, and `(cd packages/env/daemon && cargo build --locked --offline)`. Do not copy credentials, sessions or user configuration into the test environment.
 

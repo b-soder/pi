@@ -488,8 +488,32 @@ async function generateReport(baseRef, outputDirectory, testExit) {
 	return report;
 }
 
-function parseArgs(args) {
-	const options = { baseRef: "v1.5.2", output: undefined, reportOnly: false };
+/** Newest upstream release tag (`vX.Y.Z`) merged into HEAD, or undefined; fork `forge-*` tags never qualify. */
+export function selectCurrentUpstreamBase(tags, isMerged) {
+	const candidates = tags
+		.filter((tag) => /^v\d+\.\d+\.\d+$/.test(tag) && isMerged(tag))
+		.map((tag) => ({ tag, parts: tag.slice(1).split(".").map(Number) }))
+		.sort((left, right) => {
+			for (let index = 0; index < left.parts.length; index++) {
+				if (left.parts[index] !== right.parts[index]) return right.parts[index] - left.parts[index];
+			}
+			return 0;
+		});
+	return candidates[0]?.tag;
+}
+
+/** Resolves the fork's current upstream base from merged upstream tags, without network access. */
+function forkCurrentUpstreamBase() {
+	const tags = execFileSync("git", ["tag", "--list"], { cwd: repositoryRoot, encoding: "utf8" })
+		.trim()
+		.split("\n")
+		.filter(Boolean);
+	return selectCurrentUpstreamBase(tags, (tag) =>
+		spawnSync("git", ["merge-base", "--is-ancestor", tag, "HEAD"], { cwd: repositoryRoot }).status === 0);
+}
+
+export function parseArgs(args, resolveBase = forkCurrentUpstreamBase) {
+	const options = { baseRef: undefined, output: undefined, reportOnly: false };
 	for (let index = 0; index < args.length; index++) {
 		const arg = args[index];
 		if (arg === "--base") options.baseRef = args[++index];
@@ -497,7 +521,13 @@ function parseArgs(args) {
 		else if (arg === "--report-only") options.reportOnly = true;
 		else throw new Error(`Unknown argument: ${arg}`);
 	}
-	if (!options.baseRef || (options.output && !isAbsolute(options.output))) throw new Error("--output must be an absolute path");
+	if (!options.baseRef) {
+		options.baseRef = resolveBase();
+		if (!options.baseRef) {
+			throw new Error("No upstream base tag merged into HEAD; pass --base <ref> explicitly (the fork's current upstream base)");
+		}
+	}
+	if (options.output && !isAbsolute(options.output)) throw new Error("--output must be an absolute path");
 	return options;
 }
 
