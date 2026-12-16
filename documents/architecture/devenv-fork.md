@@ -11,7 +11,7 @@ tag: forge-v0.2.0
 
 This fork preserves upstream Pi's standalone agent harness and adds fullscreen UI/editor behavior, presentation APIs, shell guardrails, and selected Chord fixes. PX is a separate companion installation: Pair, subagents, ToolGuard, Questioner, Notifier, Intrapi, and observational memory are **not implemented by this fork**. Browser/web copies were removed from current PX; neither checkout supplies those optional external tools. Chord and Durable already existed upstream; they are not wholesale fork additions.
 
-The fork's development branch is `main`; its current Pi version is 1.7.0 (release tag `forge-v0.2.0`, the `main` head when the tag was cut; last code-changing commit `dab1f9f42`, the fork head after merge `9a846ce33` of upstream v1.7.0 (`fb0fe8235`)) (`packages/coding-agent/package.json:3`). Upstream's v1.x tags remain upstream-owned. The repository has an `origin` at `github.com/b-soder/pi` and an `upstream` at `github.com/earendil-works/pi`. The canonical local checkout is `~/REPO/pi` (feature worktrees use `~/REPO/pi.<branch>`), globally installed via `npm link` from `packages/coding-agent` (on the maintainer's Mac `/opt/homebrew/bin/pi` resolves to `~/REPO/pi/packages/coding-agent/dist/bundle/cli.js`). PX and forge-factory are separate repositories; PX `compatibility.json` pins the Pi commit/tag. `origin` also has a second push URL at `gitlab.gin.ntt.net:forge/pi`; GitLab is a manually pushed private copy, not an automatic mirror. The earlier fork snapshot `c4b28cb3e` and upstream base `085c84e98` are historical. The real fork delta over upstream v1.7.0 is `git diff --stat fb0fe8235 dab1f9f42`: 157 files, 10,821 insertions, 285 deletions, including tests, docs, and locks (to `main` `930b111e9`: 158 files, 10,831 insertions, 285 deletions).
+The fork's development branch is `main`; its current Pi version is 1.8.0 (fork tags `forge-v0.3.0` and `forge-v0.3.1`, both at the `main` head `22b9682ee`, after merge `86140ffcf` of upstream v1.8.0 (`867444aa6`, tag `v1.8.0` at `upstream/stable`)) (`packages/coding-agent/package.json:3`). The earlier release `forge-v0.2.0` (Pi 1.7.0 base, upstream commit `fb0fe8235`; fork merge `9a846ce33`) is historical. Upstream's v1.x tags remain upstream-owned. The repository has an `origin` at `github.com/b-soder/pi` and an `upstream` at `github.com/earendil-works/pi`. The canonical local checkout is `~/REPO/pi` (feature worktrees use `~/REPO/pi.<branch>`), globally installed via `npm link` from `packages/coding-agent` (on the maintainer's Mac `/opt/homebrew/bin/pi` resolves to `~/REPO/pi/packages/coding-agent/dist/bundle/cli.js`). PX and forge-factory are separate repositories; PX `compatibility.json` pins the Pi commit/tag. `origin` also has a second push URL at `gitlab.gin.ntt.net:forge/pi`; GitLab is a manually pushed private copy, not an automatic mirror. The earlier fork snapshot `c4b28cb3e` and upstream base `085c84e98` are historical. The real fork delta over upstream v1.7.0 is `git diff --stat fb0fe8235 dab1f9f42`: 157 files, 10,821 insertions, 285 deletions, including tests, docs, and locks (to `main` `930b111e9`: 158 files, 10,831 insertions, 285 deletions).
 
 ## How it works: differences from upstream
 
@@ -50,10 +50,10 @@ The fork's development branch is `main`; its current Pi version is 1.7.0 (releas
 - Test-only fork maintenance covers canonical macOS fixture paths/paste, asset isolation/native teardown, app-lock budgets, Darwin sandbox/PTY relay, snapshot paths, deterministic file order/time, cancellation race, and catalog-independent provider checks (`332532ab7`, `dad610ce2`, `91240f88d`, `330316948`, `dbd210741`, `72bb99659`, `a44528107`, `b0183603f`, `abb748cb0`, `e031153a9`, `db1186e84`). These are fixture/portability corrections, not new user features.
 - Settings/keybinding/theme schemas, regression tests, and install-lock/assets support these differences. Prior merges `3cb1f7009` and `4d3006f84` retained upstream metadata and fork UI. Merge-reachable history is not uniquely fork-authored net change.
 
-Reproduce the complete changed-path inventory read-only:
+Reproduce the complete changed-path inventory against the current upstream base, read-only:
 
 ```bash
-git diff --name-only fb0fe8235..HEAD
+git diff --name-only v1.8.0..HEAD
 ```
 
 ## Usage and commands
@@ -178,7 +178,7 @@ This is a reviewed workflow, not automatic fetching/merging/deployment:
 
 ## Tests and verification boundary
 
-Relevant tests: TUI `editor`, `mouse-components`, `tui-alt-screen`; coding-agent `message-timestamp`, custom-output routing, `interactive/input-session-state`, input-state, Neovim viewport, clear-output, model/session selectors, border/settings, divider/status, extension-runner, Bash renderer/tools; Chord plugin `plugins`, `reconcile`, `watcher` and HTTP upgrade tests. Package instructions define exact runners.
+Relevant tests: TUI `editor`, `mouse-components`, `tui-alt-screen`; coding-agent `message-timestamp`, custom-output routing, `interactive/input-session-state`, input-state, Neovim viewport, clear-output, model/session selectors, border/settings, divider/status, extension-runner, Bash renderer/tools; Chord plugin `plugins`, `watcher` and HTTP upgrade tests. Package instructions define exact runners.
 
 `npm run check` mutates files; `npm test` requires explicit request; use `./test.sh` for admitted non-E2E broad suites or focused package tests. This document is not a release certificate.
 
